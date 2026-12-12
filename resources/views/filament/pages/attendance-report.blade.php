@@ -717,8 +717,8 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="ar-filter-title">Filter Laporan</p>
-                    <p class="ar-filter-subtitle">Pilih kriteria untuk menampilkan rekap presensi harian atau bulanan.</p>
+                    <p class="ar-filter-title">Filter & Ekspor Laporan</p>
+                    <p class="ar-filter-subtitle">Pilih kategori laporan dan kriteria filter yang diinginkan, lalu langsung ekspor ke Excel (.xlsx) atau PDF.</p>
                 </div>
             </div>
             <form>
@@ -729,10 +729,11 @@
 
     {{-- ===================== REPORT DATA ===================== --}}
     @php
+        $category = $this->getActiveCategory();
         $report = $this->getReport();
     @endphp
 
-    @if($report)
+    @if($category === 'attendance' && $report)
         @php
             $isDaily = ($this->data['type'] ?? 'daily') === 'daily';
             $classMajor = $report['class']['major'] ? ' · ' . $report['class']['major'] : '';
@@ -765,7 +766,7 @@
                     <div>
                         <div class="ar-hero-badge">
                             <span class="ar-hero-badge-dot"></span>
-                            Rekap {{ $isDaily ? 'Harian' : 'Bulanan' }}
+                            Rekap Presensi {{ $isDaily ? 'Harian' : 'Bulanan' }}
                         </div>
                         <div class="ar-hero-title">
                             {{ $report['class']['name'] }}{{ $classMajor }}<br>
@@ -796,17 +797,17 @@
                     </div>
 
                     <div class="ar-export-group">
-                        <button wire:click="exportExcel" class="ar-export-btn ar-export-btn-excel">
+                        <button type="button" wire:click="exportExcel" wire:loading.attr="disabled" class="ar-export-btn ar-export-btn-excel">
                             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
                             </svg>
-                            Excel
+                            Excel (.xlsx)
                         </button>
-                        <button wire:click="exportPdf" class="ar-export-btn ar-export-btn-pdf">
+                        <button type="button" wire:click="exportPdf" wire:loading.attr="disabled" class="ar-export-btn ar-export-btn-pdf">
                             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                             </svg>
-                            PDF
+                            PDF (.pdf)
                         </button>
                     </div>
                 </div>
@@ -1052,6 +1053,405 @@
 
         </div>
 
+    @elseif($category === 'student' && $report)
+        <div class="ar-results">
+            <div class="ar-hero">
+                <div class="ar-hero-grid">
+                    <div>
+                        <div class="ar-hero-badge">
+                            <span class="ar-hero-badge-dot"></span>
+                            Laporan Data Siswa
+                        </div>
+                        <div class="ar-hero-title">
+                            {{ $report['class_name'] ?: 'Semua Kelas' }}<br>
+                            <span>{{ $report['status_label'] }}</span>
+                        </div>
+                        <div class="ar-hero-pills">
+                            <div class="ar-hero-pill">{{ $report['summary']['total'] }} Siswa</div>
+                            <div class="ar-hero-pill">{{ $report['school_name'] }}</div>
+                        </div>
+                    </div>
+
+                    <div class="ar-export-group">
+                        <button type="button" wire:click="exportExcel" wire:loading.attr="disabled" class="ar-export-btn ar-export-btn-excel">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                            </svg>
+                            Excel (.xlsx)
+                        </button>
+                        <button type="button" wire:click="exportPdf" wire:loading.attr="disabled" class="ar-export-btn ar-export-btn-pdf">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
+                            PDF (.pdf)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ar-stats-grid">
+                <div class="ar-stat ar-stat-netral">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['total'] }}</div>
+                    <div class="ar-stat-label">Total Siswa</div>
+                </div>
+                <div class="ar-stat ar-stat-hadir">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['active'] }}</div>
+                    <div class="ar-stat-label">Aktif</div>
+                </div>
+                <div class="ar-stat ar-stat-izin">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['graduated'] }}</div>
+                    <div class="ar-stat-label">Lulus</div>
+                </div>
+                <div class="ar-stat ar-stat-alpa">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['inactive'] }}</div>
+                    <div class="ar-stat-label">Tidak Aktif</div>
+                </div>
+                <div class="ar-stat ar-stat-telat">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['male'] }}</div>
+                    <div class="ar-stat-label">Laki-laki</div>
+                </div>
+                <div class="ar-stat ar-stat-sakit">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['female'] }}</div>
+                    <div class="ar-stat-label">Perempuan</div>
+                </div>
+            </div>
+
+            <div class="ar-table-wrap">
+                <div class="ar-table-header-bar">
+                    <div class="ar-table-header-label">Pratinjau Data Siswa</div>
+                    <span class="ar-table-count">{{ count($report['student_list']) }} Siswa</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="ar-table">
+                        <thead>
+                            <tr>
+                                <th class="center" style="width:56px;">#</th>
+                                <th style="min-width:200px;">Nama Siswa</th>
+                                <th>NISN</th>
+                                <th class="center">L/P</th>
+                                <th>Kelas</th>
+                                <th>No WA Orang Tua</th>
+                                <th class="center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($report['student_list'] as $idx => $student)
+                                @php
+                                    $stClass = match ($student['status'] ?? '') {
+                                        'active' => 'ar-badge-hadir',
+                                        'graduated' => 'ar-badge-izin',
+                                        'inactive' => 'ar-badge-alpa',
+                                        default => 'ar-badge-default',
+                                    };
+                                    $stLabel = match ($student['status'] ?? '') {
+                                        'active' => 'Aktif',
+                                        'graduated' => 'Lulus',
+                                        'inactive' => 'Tidak Aktif',
+                                        default => $student['status'] ?? '-',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td style="text-align:center;"><div class="ar-row-num">{{ $idx + 1 }}</div></td>
+                                    <td>
+                                        <div class="ar-student-name">{{ $student['name'] }}</div>
+                                        <div class="ar-student-nis">{{ $student['nis'] }}</div>
+                                    </td>
+                                    <td>{{ $student['nisn'] ?: '-' }}</td>
+                                    <td style="text-align:center;">{{ ($student['gender'] ?? '') === 'male' ? 'L' : 'P' }}</td>
+                                    <td>{{ $student['class_name'] ?: '-' }}</td>
+                                    <td>{{ $student['parent_phone'] ?: '-' }}</td>
+                                    <td style="text-align:center;"><span class="ar-badge {{ $stClass }}">{{ $stLabel }}</span></td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" style="text-align:center; padding:48px 16px; color:#94a3b8;">
+                                        <div style="font-size:13px; font-weight:600;">Tidak ada data siswa ditemukan</div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    @elseif($category === 'teacher' && $report)
+        <div class="ar-results">
+            <div class="ar-hero">
+                <div class="ar-hero-grid">
+                    <div>
+                        <div class="ar-hero-badge">
+                            <span class="ar-hero-badge-dot"></span>
+                            Laporan Data Guru
+                        </div>
+                        <div class="ar-hero-title">
+                            Daftar Tenaga Pengajar<br>
+                            <span>{{ $report['status_label'] }}</span>
+                        </div>
+                        <div class="ar-hero-pills">
+                            <div class="ar-hero-pill">{{ $report['summary']['total'] }} Guru</div>
+                            <div class="ar-hero-pill">{{ $report['school_name'] }}</div>
+                        </div>
+                    </div>
+
+                    <div class="ar-export-group">
+                        <button type="button" wire:click="exportExcel" wire:loading.attr="disabled" class="ar-export-btn ar-export-btn-excel">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                            </svg>
+                            Excel (.xlsx)
+                        </button>
+                        <button type="button" wire:click="exportPdf" wire:loading.attr="disabled" class="ar-export-btn ar-export-btn-pdf">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
+                            PDF (.pdf)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ar-stats-grid">
+                <div class="ar-stat ar-stat-netral">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['total'] }}</div>
+                    <div class="ar-stat-label">Total Guru</div>
+                </div>
+                <div class="ar-stat ar-stat-hadir">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['active'] }}</div>
+                    <div class="ar-stat-label">Aktif</div>
+                </div>
+                <div class="ar-stat ar-stat-izin">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['pns_pppk'] }}</div>
+                    <div class="ar-stat-label">PNS / PPPK</div>
+                </div>
+                <div class="ar-stat ar-stat-alpa">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['other_emp'] }}</div>
+                    <div class="ar-stat-label">Honorer / Lain</div>
+                </div>
+                <div class="ar-stat ar-stat-telat">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['male'] }}</div>
+                    <div class="ar-stat-label">Laki-laki</div>
+                </div>
+                <div class="ar-stat ar-stat-sakit">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['female'] }}</div>
+                    <div class="ar-stat-label">Perempuan</div>
+                </div>
+            </div>
+
+            <div class="ar-table-wrap">
+                <div class="ar-table-header-bar">
+                    <div class="ar-table-header-label">Pratinjau Data Guru</div>
+                    <span class="ar-table-count">{{ count($report['teacher_list']) }} Guru</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="ar-table">
+                        <thead>
+                            <tr>
+                                <th class="center" style="width:56px;">#</th>
+                                <th style="min-width:200px;">Nama Guru</th>
+                                <th class="center">L/P</th>
+                                <th>Mata Pelajaran</th>
+                                <th class="center">Kepegawaian</th>
+                                <th>Kontak</th>
+                                <th class="center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($report['teacher_list'] as $idx => $teacher)
+                                @php
+                                    $tcClass = match ($teacher['status'] ?? '') {
+                                        'active' => 'ar-badge-hadir',
+                                        'retired' => 'ar-badge-sakit',
+                                        'inactive' => 'ar-badge-alpa',
+                                        default => 'ar-badge-default',
+                                    };
+                                    $tcLabel = match ($teacher['status'] ?? '') {
+                                        'active' => 'Aktif',
+                                        'retired' => 'Pensiun',
+                                        'inactive' => 'Tidak Aktif',
+                                        default => $teacher['status'] ?? '-',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td style="text-align:center;"><div class="ar-row-num">{{ $idx + 1 }}</div></td>
+                                    <td>
+                                        <div class="ar-student-name">{{ $teacher['name'] }}</div>
+                                        <div class="ar-student-nis">{{ $teacher['nip'] ?: '-' }}</div>
+                                    </td>
+                                    <td style="text-align:center;">{{ ($teacher['gender'] ?? '') === 'male' ? 'L' : 'P' }}</td>
+                                    <td>{{ $teacher['field_of_study'] ?: '-' }}</td>
+                                    <td style="text-align:center;">{{ strtoupper($teacher['employment_status'] ?? '-') }}</td>
+                                    <td>
+                                        <div>{{ $teacher['email'] ?: '-' }}</div>
+                                        <div class="ar-student-nis">{{ $teacher['phone'] ?: '-' }}</div>
+                                    </td>
+                                    <td style="text-align:center;"><span class="ar-badge {{ $tcClass }}">{{ $tcLabel }}</span></td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" style="text-align:center; padding:48px 16px; color:#94a3b8;">
+                                        <div style="font-size:13px; font-weight:600;">Tidak ada data guru ditemukan</div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    @elseif($category === 'alumni' && $report)
+        @php
+            $verifLabel = match ($report['verification_status'] ?? '') {
+                'verified' => 'Terverifikasi',
+                'pending' => 'Menunggu Verifikasi',
+                'rejected' => 'Ditolak',
+                default => 'Semua Status Verifikasi',
+            };
+        @endphp
+        <div class="ar-results">
+            <div class="ar-hero">
+                <div class="ar-hero-grid">
+                    <div>
+                        <div class="ar-hero-badge">
+                            <span class="ar-hero-badge-dot"></span>
+                            Laporan Data Alumni
+                        </div>
+                        <div class="ar-hero-title">
+                            Lulusan {{ $report['graduation_year'] ?: 'Semua Tahun' }}<br>
+                            <span>{{ $verifLabel }}</span>
+                        </div>
+                        <div class="ar-hero-pills">
+                            <div class="ar-hero-pill">{{ $report['summary']['total'] }} Alumni</div>
+                            <div class="ar-hero-pill">{{ $report['school_name'] }}</div>
+                        </div>
+                    </div>
+
+                    <div class="ar-export-group">
+                        <button type="button" wire:click="exportExcel" wire:loading.attr="disabled" class="ar-export-btn ar-export-btn-excel">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                            </svg>
+                            Excel (.xlsx)
+                        </button>
+                        <button type="button" wire:click="exportPdf" wire:loading.attr="disabled" class="ar-export-btn ar-export-btn-pdf">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
+                            PDF (.pdf)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ar-stats-grid">
+                <div class="ar-stat ar-stat-netral">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['total'] }}</div>
+                    <div class="ar-stat-label">Total Alumni</div>
+                </div>
+                <div class="ar-stat ar-stat-hadir">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['verified'] }}</div>
+                    <div class="ar-stat-label">Terverifikasi</div>
+                </div>
+                <div class="ar-stat ar-stat-telat">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['pending'] }}</div>
+                    <div class="ar-stat-label">Menunggu</div>
+                </div>
+                <div class="ar-stat ar-stat-alpa">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['rejected'] }}</div>
+                    <div class="ar-stat-label">Ditolak</div>
+                </div>
+                <div class="ar-stat ar-stat-izin">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['male'] }}</div>
+                    <div class="ar-stat-label">Laki-laki</div>
+                </div>
+                <div class="ar-stat ar-stat-sakit">
+                    <div class="ar-stat-glow"></div>
+                    <div class="ar-stat-num">{{ $report['summary']['female'] }}</div>
+                    <div class="ar-stat-label">Perempuan</div>
+                </div>
+            </div>
+
+            <div class="ar-table-wrap">
+                <div class="ar-table-header-bar">
+                    <div class="ar-table-header-label">Pratinjau Data Alumni</div>
+                    <span class="ar-table-count">{{ count($report['alumni_list']) }} Alumni</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="ar-table">
+                        <thead>
+                            <tr>
+                                <th class="center" style="width:56px;">#</th>
+                                <th style="min-width:200px;">Nama Alumni</th>
+                                <th class="center">L/P</th>
+                                <th>Lulusan</th>
+                                <th>Kontak</th>
+                                <th class="center">Status Verifikasi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($report['alumni_list'] as $idx => $alumni)
+                                @php
+                                    $alClass = match ($alumni['verification_status'] ?? '') {
+                                        'verified' => 'ar-badge-hadir',
+                                        'pending' => 'ar-badge-telat',
+                                        'rejected' => 'ar-badge-alpa',
+                                        default => 'ar-badge-default',
+                                    };
+                                    $alLabel = match ($alumni['verification_status'] ?? '') {
+                                        'verified' => 'Terverifikasi',
+                                        'pending' => 'Menunggu',
+                                        'rejected' => 'Ditolak',
+                                        default => $alumni['verification_status'] ?? '-',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td style="text-align:center;"><div class="ar-row-num">{{ $idx + 1 }}</div></td>
+                                    <td>
+                                        <div class="ar-student-name">{{ $alumni['name'] }}</div>
+                                        <div class="ar-student-nis">{{ $alumni['nisn'] ?: '-' }}</div>
+                                    </td>
+                                    <td style="text-align:center;">{{ ($alumni['gender'] ?? '') === 'male' ? 'L' : 'P' }}</td>
+                                    <td>
+                                        <div>Tahun {{ $alumni['graduation_year'] ?: '-' }}</div>
+                                        <div class="ar-student-nis">{{ $alumni['class_name'] ?: '-' }} ({{ $alumni['major'] ?: '-' }})</div>
+                                    </td>
+                                    <td>
+                                        <div>{{ $alumni['email'] ?: '-' }}</div>
+                                        <div class="ar-student-nis">{{ $alumni['phone'] ?: '-' }}</div>
+                                    </td>
+                                    <td style="text-align:center;"><span class="ar-badge {{ $alClass }}">{{ $alLabel }}</span></td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" style="text-align:center; padding:48px 16px; color:#94a3b8;">
+                                        <div style="font-size:13px; font-weight:600;">Tidak ada data alumni ditemukan</div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
     @else
         {{-- Empty / Idle State --}}
         <div class="ar-empty">
@@ -1062,24 +1462,24 @@
             </div>
             <div class="ar-empty-title">Pratinjau Laporan</div>
             <p class="ar-empty-desc">
-                Isi filter di atas untuk menampilkan rekap data presensi siswa secara harian atau bulanan.
+                Pilih kategori laporan dan lengkapi filter di atas untuk melihat pratinjau data lalu langsung ekspor ke Excel (.xlsx) atau PDF.
             </p>
             <div class="ar-steps">
                 <div class="ar-step">
                     <span class="ar-step-num">1</span>
-                    Pilih Jenis Laporan
+                    Pilih Kategori Laporan
                 </div>
                 <div class="ar-step">
                     <span class="ar-step-num">2</span>
-                    Pilih Kelas
+                    Atur Filter Data
                 </div>
                 <div class="ar-step">
                     <span class="ar-step-num">3</span>
-                    Atur Tanggal / Bulan
+                    Cek Pratinjau
                 </div>
                 <div class="ar-step">
                     <span class="ar-step-num">4</span>
-                    Ekspor Excel atau PDF
+                    Ekspor Excel (.xlsx) atau PDF
                 </div>
             </div>
         </div>

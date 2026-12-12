@@ -496,6 +496,7 @@ class PresensiSessionService
 
         foreach ($recordedAttendances as $attendance) {
             if ($attendance->student) {
+                $this->triggerWhatsAppNotification($attendance->student, $attendance);
                 $this->sendAttendancePushNotification($attendance->student, $attendance);
             }
         }
@@ -833,7 +834,7 @@ class PresensiSessionService
 
         $message .= "\nTerima kasih.\nSistem Presensi Sekolah SIMPAD";
 
-        SendWhatsAppNotification::dispatchAfterResponse($phone, $message);
+        SendWhatsAppNotification::dispatch($phone, $message);
     }
 
     private function sendAttendancePushNotification(Student $student, StudentAttendance $attendance): void

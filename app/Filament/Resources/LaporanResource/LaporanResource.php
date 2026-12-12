@@ -16,8 +16,7 @@ class LaporanResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return in_array(auth()->user()->role, ['super_admin', 'admin'])
-            && auth()->user()->hasFeature('has_export');
+        return false;
     }
 
     protected static ?string $modelLabel = 'Laporan';
@@ -65,12 +64,6 @@ class LaporanResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        $user = auth()->user();
-
-        if ($user->role === 'super_admin') {
-            return true;
-        }
-
-        return $user->school?->status === 'active';
+        return false;
     }
 }
